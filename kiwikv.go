@@ -24,7 +24,7 @@ import (
 
 const (
 	// Version of this client.
-	Version = "0.1.0"
+	Version = "0.1.1"
 	// DefaultBaseURL is where the API lives.
 	DefaultBaseURL = "https://api.kiwikv.my.id"
 )
@@ -82,6 +82,10 @@ func (c *Client) String() string { return "kiwikv.Client(" + c.baseURL + ")" }
 // Do makes one API call and answers the response as it came, errors included.
 // The caller closes its body.
 func (c *Client) Do(ctx context.Context, method, path string, body io.Reader, header http.Header) (*http.Response, error) {
+	// Without the "/", the path could change the host the key goes to.
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
 	return c.do(ctx, method, path, body, -1, header)
 }
 

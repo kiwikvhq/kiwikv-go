@@ -227,6 +227,17 @@ func TestCountsVersionsPagesAndUsage(t *testing.T) {
 	same(t, strings.Contains(string(u.Raw), `"more":1`), true)
 }
 
+func TestDoStaysOnTheSameHost(t *testing.T) {
+	kv, calls := fake(t, func(_ call, w http.ResponseWriter) { send(w, 200, "x") })
+	for i, want := range []string{"/usage", "/usage", "/@other.test/x", "/.other.test/x"} {
+		path := []string{"/usage", "usage", "@other.test/x", ".other.test/x"}[i]
+		res, err := kv.Do(ctx, http.MethodGet, path, nil, nil)
+		must(t, err)
+		res.Body.Close()
+		same(t, (*calls)[i].path, want)
+	}
+}
+
 func TestConnect(t *testing.T) {
 	polls := 0
 	kv, calls := fake(t, func(c call, w http.ResponseWriter) {
